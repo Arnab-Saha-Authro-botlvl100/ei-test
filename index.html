@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EI in Conflict & Negotiation — Personality Test</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --navy: #1E2761;
+    --deep: #0D1B3E;
+    --accent: #4A90D9;
+    --ice: #CADCFC;
+    --white: #FFFFFF;
+    --grey: #F2F4F8;
+    --red: #B03A2E;
+    --amber: #D4A017;
+    --green: #1A7A4A;
+    --muted: #8A9BBF;
+    --card: rgba(255,255,255,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--deep);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background mesh */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(74,144,217,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(30,39,97,0.5) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 60% 30%, rgba(26,122,74,0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.7s ease both;
+  }
+  .header .badge {
+    display: inline-block;
+    background: rgba(74,144,217,0.18);
+    border: 1px solid rgba(74,144,217,0.35);
+    color: var(--ice);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #fff 0%, var(--ice) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    margin-bottom: 36px;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #82c4f8);
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── QUESTION CARD ── */
+  .question-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 36px 40px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(12px);
+    animation: fadeUp 0.5s ease both;
+  }
+  .q-number {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(17px, 2.5vw, 21px);
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--white);
+    margin-bottom: 28px;
+  }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    background: rgba(255,255,255,0.03);
+    position: relative;
+    overflow: hidden;
+  }
+  .option::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(74,144,217,0.12), transparent);
+    opacity: 0;
+    transition: opacity 0.22s;
+  }
+  .option:hover { border-color: rgba(74,144,217,0.5); transform: translateX(4px); }
+  .option:hover::before { opacity: 1; }
+  .option.selected {
+    border-color: var(--accent);
+    background: rgba(74,144,217,0.15);
+    transform: translateX(4px);
+  }
+  .option.selected::before { opacity: 1; }
+  .opt-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.22s;
+  }
+  .option.selected .opt-letter {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .opt-text {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: rgba(255,255,255,0.82);
+    padding-top: 3px;
+  }
+  .option.selected .opt-text { color: white; }
+
+  /* ── NAV ── */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+  .btn {
+    padding: 14px 32px;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.22s;
+    letter-spacing: 0.3px;
+  }
+  .btn-back {
+    background: rgba(255,255,255,0.07);
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .btn-back:hover { background: rgba(255,255,255,0.12); color: white; }
+  .btn-next {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 4px 20px rgba(74,144,217,0.35);
+    flex: 1;
+    max-width: 260px;
+  }
+  .btn-next:hover { background: #5ba0e8; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(74,144,217,0.45); }
+  .btn-next:disabled { background: rgba(255,255,255,0.08); color: var(--muted); box-shadow: none; cursor: not-allowed; transform: none; }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--green), #27AE60);
+    color: white;
+    box-shadow: 0 4px 20px rgba(26,122,74,0.4);
+    flex: 1;
+    max-width: 260px;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(26,122,74,0.5); }
+  .btn-submit:disabled { background: rgba(255,255,255,0.08); color: var(--muted); box-shadow: none; cursor: not-allowed; transform: none; }
+
+  /* ── RESULTS ── */
+  .result-wrap { display: none; animation: fadeUp 0.7s ease both; }
+  .result-wrap.show { display: block; }
+
+  .result-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .result-badge {
+    display: inline-block;
+    padding: 8px 22px;
+    border-radius: 100px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 900;
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+  .result-subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* Score ring */
+  .score-ring-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 32px 0;
+  }
+  .score-ring {
+    width: 160px;
+    height: 160px;
+    position: relative;
+  }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .ring-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10; }
+  .score-ring .ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1); }
+  .score-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .score-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* Dimension bars */
+  .dimensions {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  .dim-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+  .dim-row { margin-bottom: 18px; }
+  .dim-row:last-child { margin-bottom: 0; }
+  .dim-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 7px;
+  }
+  .dim-name { font-weight: 600; color: var(--white); }
+  .dim-score { color: var(--muted); }
+  .dim-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; }
+  .dim-fill { height: 100%; border-radius: 100px; transition: width 1s ease 0.3s; }
+
+  /* Profile card */
+  .profile-card {
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    border: 1px solid;
+  }
+  .profile-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .profile-card p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: rgba(255,255,255,0.78);
+  }
+
+  /* Strengths / Growth */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  @media (max-width: 580px) { .two-col { grid-template-columns: 1fr; } }
+  .mini-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 14px;
+    padding: 22px 24px;
+  }
+  .mini-card h4 {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .mini-card ul { list-style: none; }
+  .mini-card ul li {
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.75);
+    padding: 5px 0;
+    padding-left: 18px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .mini-card ul li::before {
+    content: attr(data-icon);
+    position: absolute;
+    left: 0;
+  }
+
+  /* Restart */
+  .restart-btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.22s;
+    text-align: center;
+    margin-top: 12px;
+  }
+  .restart-btn:hover { background: rgba(255,255,255,0.11); color: white; }
+
+  /* ── INTRO ── */
+  .intro-wrap { text-align: center; animation: fadeUp 0.7s ease both; }
+  .intro-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 40px;
+    margin: 32px 0;
+    text-align: left;
+  }
+  .intro-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    margin-bottom: 16px;
+    color: var(--ice);
+  }
+  .intro-list { list-style: none; }
+  .intro-list li {
+    font-size: 14px;
+    color: rgba(255,255,255,0.72);
+    padding: 8px 0;
+    padding-left: 24px;
+    position: relative;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    line-height: 1.6;
+  }
+  .intro-list li:last-child { border-bottom: none; }
+  .intro-list li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+  .start-btn {
+    display: inline-block;
+    padding: 18px 56px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 28px rgba(74,144,217,0.4);
+    transition: all 0.25s;
+    letter-spacing: 0.3px;
+    margin-top: 8px;
+  }
+  .start-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 36px rgba(74,144,217,0.5); }
+
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp   { from { opacity:0; transform:translateY(20px);  } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">MGT351 — Group 5 Workshop</div>
+    <h1>EI in Conflict &amp;<br>Negotiation</h1>
+    <p>Discover how your emotional intelligence shapes the way you handle conflict and negotiate under pressure.</p>
+  </div>
+
+  <!-- INTRO SCREEN -->
+  <div class="intro-wrap" id="introScreen">
+    <div class="intro-card">
+      <h3>About This Test</h3>
+      <ul class="intro-list">
+        <li>7 multiple-choice questions + 3 True/False scenario questions</li>
+        <li>Measures your EI across Self-Awareness, Self-Regulation, and Empathy</li>
+        <li>No right or wrong answers — answer honestly for the most accurate result</li>
+        <li>Takes approximately 3–5 minutes to complete</li>
+        <li>Based on Goleman (1995) and Thomas-Kilmann (1974) frameworks</li>
+      </ul>
+    </div>
+    <button class="start-btn" onclick="startTest()">Begin the Test →</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" style="display:none;">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="progressLabel">Question 1 of 10</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="q-number" id="qNumber">Question 1</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsWrap"></div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-back" id="backBtn" onclick="prevQ()" style="display:none;">← Back</button>
+      <button class="btn btn-next" id="nextBtn" onclick="nextQ()" disabled>Next →</button>
+      <button class="btn btn-submit" id="submitBtn" onclick="showResults()" style="display:none;" disabled>See My Results ✓</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div class="result-wrap" id="resultScreen">
+    <div class="result-header">
+      <div class="result-badge" id="resultBadge"></div>
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-subtitle" id="resultSubtitle"></div>
+    </div>
+
+    <div class="score-ring-wrap">
+      <div class="score-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle class="ring-bg" cx="80" cy="80" r="68"/>
+          <circle class="ring-fill" id="ringFill" cx="80" cy="80" r="68"
+            stroke-dasharray="427" stroke-dashoffset="427"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-num" id="scoreNum">0</div>
+          <div class="score-label">/ 30 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dimensions">
+      <div class="dim-title">Your EI Breakdown</div>
+      <div class="dim-row">
+        <div class="dim-meta"><span class="dim-name">Self-Awareness</span><span class="dim-score" id="saScore"></span></div>
+        <div class="dim-bar"><div class="dim-fill" id="saBar" style="width:0%; background: #4A90D9;"></div></div>
+      </div>
+      <div class="dim-row">
+        <div class="dim-meta"><span class="dim-name">Self-Regulation</span><span class="dim-score" id="srScore"></span></div>
+        <div class="dim-bar"><div class="dim-fill" id="srBar" style="width:0%; background: #27AE60;"></div></div>
+      </div>
+      <div class="dim-row">
+        <div class="dim-meta"><span class="dim-name">Empathy</span><span class="dim-score" id="emScore"></span></div>
+        <div class="dim-bar"><div class="dim-fill" id="emBar" style="width:0%; background: #E67E22;"></div></div>
+      </div>
+    </div>
+
+    <div class="profile-card" id="profileCard">
+      <h3 id="profileTitle"></h3>
+      <p id="profileDesc"></p>
+    </div>
+
+    <div class="two-col">
+      <div class="mini-card">
+        <h4 style="color:#27AE60;">✦ Your Strengths</h4>
+        <ul id="strengthsList"></ul>
+      </div>
+      <div class="mini-card">
+        <h4 style="color:#E67E22;">✦ Growth Areas</h4>
+        <ul id="growthList"></ul>
+      </div>
+    </div>
+
+    <button class="restart-btn" onclick="restartTest()">↺ Retake the Test</button>
+  </div>
+
+</div>
+
+<script>
+// ── QUESTIONS ──
+// type: "mc" = multiple choice (1 correct), "tf" = true/false scenario
+const questions = [
+  // ── Q1: SR — TRICKY: options B & C both sound reasonable
+  {
+    type: "mc",
+    text: "You are mid-negotiation over a pay rise and the other party says: \"Honestly, your expectations are completely unrealistic.\" What is the most emotionally intelligent response?",
+    dimension: "SR",
+    hint: "Think about what happens AFTER you respond — not just what feels satisfying in the moment.",
+    options: [
+      { text: "Stay calm, thank them for their honesty, and ask what a realistic figure looks like to them", score: 3 },
+      { text: "Politely but firmly restate your original number — showing you won't be intimidated", score: 1 },
+      { text: "Agree to reconsider and ask for a few days to review your expectations", score: 1 },
+      { text: "Acknowledge their view, then shift the conversation to the value you bring rather than the number", score: 2 }
+    ]
+  },
+  // ── Q2: SA — TRICKY: B sounds self-aware but is actually avoidance
+  {
+    type: "mc",
+    text: "Before entering a high-stakes conflict conversation with a difficult colleague, you notice your heart rate rising. What does high EI look like here?",
+    dimension: "SA",
+    hint: "Self-awareness is not just noticing the emotion — it is what you do with that information.",
+    options: [
+      { text: "Take three deep breaths to calm down, then go in immediately so you don't overthink it", score: 1 },
+      { text: "Recognise the anxiety as a signal, identify what specifically is triggering it, and use that to prepare better", score: 3 },
+      { text: "Delay the conversation until you feel completely calm — emotions cloud judgement", score: 1 },
+      { text: "Write down your key points in advance so the emotion doesn't derail you mid-conversation", score: 2 }
+    ]
+  },
+  // ── Q3: EM — TRICKY: A sounds empathetic, D sounds professional
+  {
+    type: "mc",
+    text: "During a team conflict, one member becomes visibly upset and says: \"No one ever listens to me in this group.\" What is the emotionally intelligent response?",
+    dimension: "EM",
+    hint: "Empathy means understanding their experience — not fixing it immediately or dismissing it.",
+    options: [
+      { text: "Reassure them: \"Of course we listen — we are listening right now\"", score: 1 },
+      { text: "Pause the meeting and ask them to walk you through what has been making them feel unheard", score: 3 },
+      { text: "Acknowledge their feelings and suggest the group revisit this concern after the meeting formally", score: 2 },
+      { text: "Move the conversation forward professionally — emotions should not derail the agenda", score: 1 }
+    ]
+  },
+  // ── Q4: SR — TRICKY: C sounds mature, D sounds like EI
+  {
+    type: "mc",
+    text: "You are 45 minutes into a negotiation and you realise you have already made three concessions while the other side has made none. You feel frustrated. What do you do?",
+    dimension: "SR",
+    hint: "Regulating your emotion does not mean suppressing it — it means using it strategically.",
+    options: [
+      { text: "Make one final concession to build goodwill and hope they reciprocate", score: 1 },
+      { text: "Call out the imbalance directly: \"I have moved three times — I need to see some movement from you\"", score: 2 },
+      { text: "Suggest a short break, use it to reset emotionally, then name the pattern calmly when you return", score: 3 },
+      { text: "Stay silent — your frustration will signal to them that they have pushed too far", score: 1 }
+    ]
+  },
+  // ── Q5: SA — TRICKY: A & D both sound like self-reflection
+  {
+    type: "mc",
+    text: "After a conflict conversation, you replay it in your head and realise you interrupted the other person twice without noticing. What does self-awareness look like next?",
+    dimension: "SA",
+    hint: "The goal of self-awareness is not guilt — it is useful insight that changes future behaviour.",
+    options: [
+      { text: "Apologise to the person immediately and explain that you were not fully in control", score: 1 },
+      { text: "Note it as a pattern to watch for, and prepare a specific strategy to catch it next time", score: 3 },
+      { text: "Reflect on why you interrupted — understanding the cause helps more than fixing the symptom", score: 2 },
+      { text: "Remind yourself that interrupting is a sign of engagement, not disrespect", score: 1 }
+    ]
+  },
+  // ── Q6: EM — TRICKY: all options sound reasonable on the surface
+  {
+    type: "mc",
+    text: "You are negotiating with a supplier who suddenly becomes cold and short in their responses. They have not said anything is wrong. What do you do?",
+    dimension: "EM",
+    hint: "Empathy includes reading what is NOT being said — not just responding to what is.",
+    options: [
+      { text: "Continue the negotiation professionally — their mood is not your responsibility", score: 1 },
+      { text: "Ask directly: \"Is everything okay? You seem a little different today\"", score: 2 },
+      { text: "Slow the pace, acknowledge you have noticed a shift, and ask if there is something on their side you should be aware of", score: 3 },
+      { text: "Give them space — push harder to close the deal while they are distracted", score: 1 }
+    ]
+  },
+  // ── Q7: SR — TRICKY: B sounds like EI, C sounds professional
+  {
+    type: "mc",
+    text: "A team member responds to your feedback with defensiveness and personal criticism toward you. You feel the urge to escalate. The most emotionally intelligent move is:",
+    dimension: "SR",
+    hint: "The urge to escalate is normal. What separates high EI is what happens between the urge and the response.",
+    options: [
+      { text: "Match their energy — show you won't be spoken to that way", score: 1 },
+      { text: "Pause, name what is happening: \"I can see this landed hard — can we slow down?\"", score: 3 },
+      { text: "End the conversation and follow up in writing where the tone can be controlled", score: 2 },
+      { text: "Stay completely calm and emotionless — showing no reaction signals professionalism", score: 1 }
+    ]
+  },
+  // ── Q8 TRUE/FALSE SCENARIO ──
+  {
+    type: "tf",
+    text: "SCENARIO: Sarah is a manager negotiating a project deadline with a client. The client is clearly frustrated and raises their voice. Sarah thinks: \"If I stay completely calm and show no emotion, the client will respect me more and the negotiation will go better.\"\n\nIs Sarah's thinking emotionally intelligent?",
+    dimension: "EM",
+    explanation: "FALSE. Suppressing all emotion is not the same as self-regulation. Goleman (1995) distinguishes between emotional suppression and emotional regulation. Showing zero emotion can read as cold or disengaged — which further alienates a frustrated client. The high-EI response is to acknowledge the client's frustration empathetically while staying composed.",
+    options: [
+      { text: "True — staying calm and emotionless signals professionalism and control", score: 1 },
+      { text: "False — suppressing emotion is not the same as regulating it; empathy requires some emotional visibility", score: 3 }
+    ]
+  },
+  // ── Q9 TRUE/FALSE SCENARIO ──
+  {
+    type: "tf",
+    text: "SCENARIO: James is in a conflict with a colleague over credit for a project. He feels angry but decides to say nothing and just work harder to prove himself. He tells himself: \"Actions speak louder than words — I don't need to have the difficult conversation.\"\n\nIs James demonstrating good emotional intelligence?",
+    dimension: "SA",
+    explanation: "FALSE. Avoiding a conflict is not the same as resolving it. Pondy (1967) identifies avoidance as a conflict style that causes Latent conflicts to escalate into Manifest ones. James is confusing emotional avoidance with self-regulation. High EI requires the self-awareness to recognise when a conversation is necessary — even when it is uncomfortable.",
+    options: [
+      { text: "True — avoiding unnecessary confrontation shows emotional maturity", score: 1 },
+      { text: "False — avoiding the conflict allows it to escalate; EI requires self-awareness of when a conversation is necessary", score: 3 }
+    ]
+  },
+  // ── Q10 TRUE/FALSE SCENARIO ──
+  {
+    type: "tf",
+    text: "SCENARIO: During a salary negotiation, Maya senses that the hiring manager is under pressure from budget cuts. She uses this to her advantage by making her demands while the manager seems distracted and vulnerable.\n\nIs this an example of emotionally intelligent negotiation?",
+    dimension: "EM",
+    explanation: "FALSE. Reading someone's emotional state and exploiting it is manipulation, not EI. Goleman (1995) defines empathy as using emotional awareness to build understanding and trust — not to gain personal advantage. Fisher & Ury (1981) argue that interest-based negotiation creates durable agreements by addressing both parties' needs — exploiting vulnerability produces short-term wins and long-term damage.",
+    options: [
+      { text: "True — reading the room and using it strategically is a sign of high EI", score: 1 },
+      { text: "False — exploiting someone's emotional vulnerability is manipulation, not empathy", score: 3 }
+    ]
+  }
+];
+
+const maxTotal = questions.reduce((sum, q) => sum + Math.max(...q.options.map(o => o.score)), 0);
+
+// ── STATE ──
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let answered = new Array(questions.length).fill(false); // for TF reveal
+
+function startTest() {
+  document.getElementById('introScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const isTF = q.type === 'tf';
+
+  // Question label
+  const typeTag = isTF ? ' — TRUE OR FALSE' : '';
+  document.getElementById('qNumber').textContent = `Question ${current + 1} of ${questions.length}${typeTag}`;
+
+  // Format text (preserve newlines)
+  const qTextEl = document.getElementById('qText');
+  qTextEl.innerHTML = q.text.replace(/\n/g, '<br>');
+
+  // Hint (MC only)
+  let hintEl = document.getElementById('qHint');
+  if (!hintEl) {
+    hintEl = document.createElement('div');
+    hintEl.id = 'qHint';
+    hintEl.style.cssText = 'font-size:12px;color:#8A9BBF;margin-top:-12px;margin-bottom:20px;font-style:italic;letter-spacing:0.3px;';
+    qTextEl.parentNode.insertBefore(hintEl, document.getElementById('optionsWrap'));
+  }
+  hintEl.textContent = q.hint ? `💡 Hint: ${q.hint}` : '';
+
+  // Options
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+
+  if (isTF) {
+    // True/False layout
+    q.options.forEach((opt, i) => {
+      const div = document.createElement('div');
+      const isSelected = answers[current] === i;
+      div.className = 'option' + (isSelected ? ' selected' : '');
+      const icon = i === 0 ? '✓' : '✗';
+      const iconColor = i === 0 ? '#27AE60' : '#B03A2E';
+      div.innerHTML = `<div class="opt-letter" style="background:${isSelected ? iconColor : ''};border-color:${isSelected ? iconColor : ''};font-size:16px;">${icon}</div><div class="opt-text">${opt.text}</div>`;
+      div.onclick = () => selectOption(i);
+      wrap.appendChild(div);
+    });
+
+    // Show explanation after answering
+    let expEl = document.getElementById('tfExplanation');
+    if (!expEl) {
+      expEl = document.createElement('div');
+      expEl.id = 'tfExplanation';
+      expEl.style.cssText = 'margin-top:16px;padding:18px 22px;border-radius:12px;background:rgba(74,144,217,0.12);border:1px solid rgba(74,144,217,0.3);font-size:13px;line-height:1.7;color:rgba(255,255,255,0.82);display:none;animation:fadeUp 0.4s ease both;';
+      wrap.parentNode.appendChild(expEl);
+    }
+    if (answers[current] !== null && q.explanation) {
+      expEl.style.display = 'block';
+      expEl.innerHTML = `<strong style="color:#CADCFC;font-size:11px;letter-spacing:2px;text-transform:uppercase;">Explanation</strong><br><br>${q.explanation}`;
+    } else {
+      expEl.style.display = 'none';
+    }
+  } else {
+    // Remove TF explanation if switching back
+    const expEl = document.getElementById('tfExplanation');
+    if (expEl) expEl.style.display = 'none';
+
+    const letters = ['A','B','C','D'];
+    q.options.forEach((opt, i) => {
+      const div = document.createElement('div');
+      div.className = 'option' + (answers[current] === i ? ' selected' : '');
+      div.innerHTML = `<div class="opt-letter">${letters[i]}</div><div class="opt-text">${opt.text}</div>`;
+      div.onclick = () => selectOption(i);
+      wrap.appendChild(div);
+    });
+  }
+
+  // Progress
+  const pct = Math.round((current / questions.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('progressPct').textContent = pct + '%';
+
+  // Buttons
+  document.getElementById('backBtn').style.display = current > 0 ? 'block' : 'none';
+  const isLast = current === questions.length - 1;
+  document.getElementById('nextBtn').style.display = isLast ? 'none' : 'block';
+  document.getElementById('submitBtn').style.display = isLast ? 'block' : 'none';
+
+  const hasAnswer = answers[current] !== null;
+  document.getElementById('nextBtn').disabled = !hasAnswer;
+  document.getElementById('submitBtn').disabled = !hasAnswer;
+
+  // Animate card
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeUp 0.4s ease both';
+}
+
+function selectOption(i) {
+  answers[current] = i;
+  const q = questions[current];
+
+  if (q.type === 'tf') {
+    // Re-render to show explanation
+    renderQuestion();
+    return;
+  }
+
+  document.querySelectorAll('.option').forEach((el, idx) => {
+    el.classList.toggle('selected', idx === i);
+    const letter = el.querySelector('.opt-letter');
+    if (idx === i) {
+      letter.style.background = '#4A90D9';
+      letter.style.borderColor = '#4A90D9';
+      letter.style.color = 'white';
+    } else {
+      letter.style.background = '';
+      letter.style.borderColor = '';
+      letter.style.color = '';
+    }
+  });
+
+  document.getElementById('nextBtn').disabled = false;
+  document.getElementById('submitBtn').disabled = false;
+}
+
+function nextQ() {
+  if (answers[current] === null) return;
+  current++;
+  renderQuestion();
+}
+
+function prevQ() {
+  if (current === 0) return;
+  current--;
+  renderQuestion();
+}
+
+function showResults() {
+  document.getElementById('quizScreen').style.display = 'none';
+  const result = document.getElementById('resultScreen');
+  result.classList.add('show');
+
+  // Calculate scores
+  let total = 0;
+  const dimScores = { SA: 0, SR: 0, EM: 0 };
+
+  answers.forEach((ans, qi) => {
+    if (ans === null) return;
+    const s = questions[qi].options[ans].score;
+    total += s;
+    dimScores[questions[qi].dimension] += s;
+  });
+
+  // Dynamic max per dimension
+  const dimMax = { SA: 0, SR: 0, EM: 0 };
+  questions.forEach(q => {
+    dimMax[q.dimension] += Math.max(...q.options.map(o => o.score));
+  });
+
+  // Score label update
+  document.querySelector('.score-label').textContent = `/ ${maxTotal} pts`;
+
+  // Animate score ring
+  const circumference = 427;
+  const offset = circumference - (total / maxTotal) * circumference;
+  const ringColor = total >= Math.round(maxTotal * 0.8) ? '#27AE60' : total >= Math.round(maxTotal * 0.56) ? '#4A90D9' : '#E67E22';
+  const ring = document.getElementById('ringFill');
+  ring.style.stroke = ringColor;
+  setTimeout(() => { ring.style.strokeDashoffset = offset; }, 200);
+
+  // Score count-up
+  let cnt = 0;
+  const interval = setInterval(() => {
+    document.getElementById('scoreNum').textContent = cnt;
+    cnt++;
+    if (cnt > total) clearInterval(interval);
+  }, 40);
+
+  // Dimension bars
+  setTimeout(() => {
+    ['SA','SR','EM'].forEach(dim => {
+      const pct = (dimScores[dim] / dimMax[dim]) * 100;
+      document.getElementById(dim.toLowerCase() + 'Bar').style.width = pct + '%';
+      document.getElementById(dim.toLowerCase() + 'Score').textContent = `${dimScores[dim]} / ${dimMax[dim]}`;
+    });
+  }, 300);
+
+  // Thresholds
+  const high = Math.round(maxTotal * 0.8);
+  const mid  = Math.round(maxTotal * 0.56);
+
+  let profile, badge, badgeBg, badgeColor, strengths, growth;
+
+  if (total >= high) {
+    profile = {
+      title: "The Emotionally Agile Leader",
+      desc: "You demonstrate exceptional emotional intelligence in both conflict and negotiation. You are self-aware under pressure, regulate your responses deliberately, and read the emotional cues of others with accuracy. You instinctively shift from positional to interest-based approaches — which is exactly what Goleman (1995) and Fisher & Ury (1981) identify as the hallmark of effective leadership.",
+    };
+    badge = "HIGH EI"; badgeBg = "rgba(26,122,74,0.2)"; badgeColor = "#27AE60";
+    strengths = ["Stays calm under negotiation pressure", "Reads emotional cues of others accurately", "Chooses conflict style deliberately, not reactively", "Builds trust through empathetic responses"];
+    growth = ["Develop empathy in cross-cultural or high-power-distance contexts", "Practice active listening under time pressure", "Mentor others in EI-based conflict resolution"];
+  } else if (total >= mid) {
+    profile = {
+      title: "The Developing Negotiator",
+      desc: "You have solid emotional foundations and handle most conflicts constructively. However under significant pressure — tight deadlines, high stakes, or unexpected turns — your emotional regulation sometimes slips into reactive patterns. Building self-regulation habits will sharpen your negotiation outcomes significantly.",
+    };
+    badge = "DEVELOPING EI"; badgeBg = "rgba(74,144,217,0.18)"; badgeColor = "#4A90D9";
+    strengths = ["Generally constructive in lower-stakes conflicts", "Shows empathy in familiar situations", "Aware of your emotional tendencies", "Capable of reflecting after difficult conversations"];
+    growth = ["Develop a pause strategy for high-pressure moments", "Practise reframing positions as interests (Fisher & Ury)", "Build stronger self-awareness before entering key negotiations", "Seek feedback on how others experience your conflict style"];
+  } else {
+    profile = {
+      title: "The Reactive Responder",
+      desc: "Your responses suggest you are currently more reactive than intentional in conflict and negotiation situations. This is extremely common. The good news: EI is learned, not fixed (Goleman, 1995). By developing self-awareness of your triggers, practising regulation techniques, and building empathy habits, you can dramatically shift your outcomes.",
+    };
+    badge = "EI IN DEVELOPMENT"; badgeBg = "rgba(224,126,34,0.18)"; badgeColor = "#E67E22";
+    strengths = ["Directness can be an asset when channelled well", "Strong instincts that just need shaping", "Awareness that you react quickly — that is step one", "Motivation to improve (you took this test!)"];
+    growth = ["Start with self-awareness: notice your emotion before acting", "Learn Goleman's Self-Regulation techniques — pause, label, reframe", "Practise identifying interests vs positions in every negotiation", "Study the Thomas-Kilmann model to expand your conflict style range"];
+  }
+
+  const badgeEl = document.getElementById('resultBadge');
+  badgeEl.textContent = badge;
+  badgeEl.style.background = badgeBg;
+  badgeEl.style.color = badgeColor;
+  badgeEl.style.border = `1px solid ${badgeColor}40`;
+
+  document.getElementById('resultTitle').textContent = profile.title;
+  document.getElementById('resultSubtitle').textContent = `Your EI score: ${total} out of ${maxTotal}`;
+
+  const profileCard = document.getElementById('profileCard');
+  profileCard.style.background = badgeBg;
+  profileCard.style.borderColor = badgeColor + '40';
+  document.getElementById('profileTitle').textContent = profile.title;
+  document.getElementById('profileDesc').textContent = profile.desc;
+
+  document.getElementById('strengthsList').innerHTML = strengths.map(s => `<li data-icon="✓">${s}</li>`).join('');
+  document.getElementById('growthList').innerHTML = growth.map(g => `<li data-icon="→">${g}</li>`).join('');
+}
+
+function restartTest() {
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  document.getElementById('resultScreen').classList.remove('show');
+  document.getElementById('quizScreen').style.display = 'block';
+  renderQuestion();
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
